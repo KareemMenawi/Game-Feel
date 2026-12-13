@@ -8,41 +8,35 @@ public class Enemy : MonoBehaviour
     [SerializeField] private float _jumpInterval = 4f;
     [SerializeField] private float _changeDirectionInterval = 3f;
 
-    private int _currentDirection;
 
     private Rigidbody2D _rigidBody;
+    private Locomotion locomotion;
 
     private void Awake()
     {
         _rigidBody = GetComponent<Rigidbody2D>();
+        locomotion = GetComponent<Locomotion>();
     }
 
-    private void Start() {
-        StartCoroutine(ChangeDirection());
-        StartCoroutine(RandomJump());
-    }
-
-    private void FixedUpdate()
+    private void Start()
     {
-        Move();
+        StartCoroutine(ChangeDirectionRoutine());
+        StartCoroutine(RandomJumpRoutine());
     }
 
-    private void Move()
-    {
-        Vector2 newVelocity = new(_currentDirection * _moveSpeed, _rigidBody.linearVelocity.y);
-        _rigidBody.linearVelocity = newVelocity;
-    }
 
-    private IEnumerator ChangeDirection()
+
+    private IEnumerator ChangeDirectionRoutine()
     {
         while (true)
         {
-            _currentDirection = UnityEngine.Random.Range(0, 2) * 2 - 1; // 1 or -1
+            float _currentDirection = UnityEngine.Random.Range(0, 2) * 2 - 1; // 1 or -1
+            locomotion.SetCurrentDirection(_currentDirection);
             yield return new WaitForSeconds(_changeDirectionInterval);
         }
     }
 
-    private IEnumerator RandomJump() 
+    private IEnumerator RandomJumpRoutine()
     {
         while (true)
         {

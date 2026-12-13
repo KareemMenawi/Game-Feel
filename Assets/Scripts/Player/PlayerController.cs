@@ -7,58 +7,82 @@ public class PlayerController : MonoBehaviour
 {
     public static PlayerController Instance;
 
-    [SerializeField] private float _moveSpeed = 5f;
     [SerializeField] private float _jumpStrength = 7f;
     [SerializeField] private Transform _feetTransform;
     [SerializeField] private Vector2 _groundCheck;
     [SerializeField] private LayerMask _groundLayer;
 
 
-    private bool _isGrounded = false;
-    private Vector2 _movement;
+    private readonly bool _isGrounded = false;
+    private bool _jumpRequested;
+    private Vector2 _moveInput;
 
+    private Locomotion locomotion;
     private Rigidbody2D _rigidBody;
 
     public void Awake() {
         if (Instance == null) { Instance = this; }
 
         _rigidBody = GetComponent<Rigidbody2D>();
+        locomotion = GetComponent<Locomotion>();
+    }
+    private void OnEnable()
+    {
+        PlayerInput.MovementAction += HandleMovementInput;
+        //PlayerInput.JumpAction += Jump;
+        PlayerInput.JumpAction += OnJumpInput;
     }
 
+    private void OnDisable()
+    {
+        PlayerInput.MovementAction -= HandleMovementInput;
+        // PlayerInput.JumpAction -= Jump;
+        PlayerInput.JumpAction -= OnJumpInput;
+
+    }
+
+    private void HandleMovementInput(Vector2 input)
+    {
+        _moveInput = input;
+    }
+   
     private void Update()
     {
-        GatherInput();
+       // GatherInput();
         Jump();
         HandleSpriteFlip();
+        Movement();
     }
 
-    private void FixedUpdate() {
-        Move();
+
+    private void OnJumpInput()
+    {
+        _jumpRequested = true;
     }
-
-    
-
     public bool IsFacingRight()
     {
         return transform.eulerAngles.y == 0;
     }
 
-    private void GatherInput()
-    {
-        float moveX = Input.GetAxis("Horizontal");
-        _movement = new Vector2(moveX * _moveSpeed, _rigidBody.linearVelocity.y);
-    }
+    //private void GatherInput()
+    //{
+    //    _movement = new Vector2(_moveInput.x * _moveSpeed, _rigidBody.linearVelocityY);
+    //}
 
-    private void Move() {
+    private void Movement() {
 
-        _rigidBody.linearVelocity = _movement;
+        locomotion.SetCurrentDirection(_moveInput.x);
     }
 
     private void Jump()
     {
-        if (Input.GetKeyDown(KeyCode.Space) && CheckGrounded()) {
+        if (_jumpRequested && CheckGrounded())
+        {
             _rigidBody.AddForce(Vector2.up * _jumpStrength, ForceMode2D.Impulse);
         }
+
+        // Reset every physics step so a mid-air press doesn't fire automatically upon landing
+        _jumpRequested = false;
     }
 
     private void HandleSpriteFlip()
