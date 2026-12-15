@@ -4,6 +4,7 @@ public class Bullet : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed = 10f;
     [SerializeField] private int _damageAmount = 1;
+    [SerializeField] private float _knockbackThrust = 20;
 
     private Vector2 _fireDirection;
 
@@ -29,13 +30,23 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.TryGetComponent(out Enemy enemy))
+        if (other.TryGetComponent(out Enemy _))
         {
             Health health = other.gameObject.GetComponent<Health>();
             health?.TakeDamage(_damageAmount);
-            // Destroy(this.gameObject);
+
+            if (other.TryGetComponent(out Knockback _))
+            {
+                Knockback knockback = other.gameObject.GetComponent<Knockback>();
+                knockback.GetKnockback(PlayerController.Instance.transform.position, _knockbackThrust);
+            }
+
+            if (other.TryGetComponent(out Flash _))
+            {
+                Flash flash = other.gameObject.GetComponent<Flash>();
+                flash.FlashObject(Color.white);
+            }
             _gun.ReleaseBulletFromPool(this);
-            Debug.Log(_damageAmount);
         }
     }
 }

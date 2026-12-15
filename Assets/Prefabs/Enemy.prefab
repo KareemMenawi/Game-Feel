@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 2439280109293905887}
   - component: {fileID: 3313540786046931640}
   - component: {fileID: -5108241747606441927}
+  - component: {fileID: 7294230225705960968}
+  - component: {fileID: -3149641887012153511}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Enemy
@@ -167,6 +169,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Locomotion
   moveSpeed: 5
+--- !u!114 &7294230225705960968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500829499347730933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8459657282d0ed4dac8d0262cf42773, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Knockback
+  _knockbackDuration: 0.05
+--- !u!114 &-3149641887012153511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500829499347730933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98516ab57ea5b6047aa93d671a74101e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Flash
+  _fillSprite: {fileID: 7564454557696005338}
+  _flashDuration: 0.2
 --- !u!1 &5153281642299242202
 GameObject:
   m_ObjectHideFlags: 0
