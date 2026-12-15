@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Bullet : MonoBehaviour
@@ -17,7 +15,7 @@ public class Bullet : MonoBehaviour
         _rigidBody = GetComponent<Rigidbody2D>();
     }
 
-   public void Init(Gun gun,Vector2 bulletSpawnPos, Vector2 mousePos)
+    public void Init(Gun gun, Vector2 bulletSpawnPos, Vector2 mousePos)
     {
         _gun = gun;
         transform.position = bulletSpawnPos;
@@ -29,11 +27,15 @@ public class Bullet : MonoBehaviour
         _rigidBody.linearVelocity = _fireDirection * _moveSpeed;
     }
 
-    private void OnTriggerEnter2D(Collider2D other) {
-        Health health = other.gameObject.GetComponent<Health>();
-        health?.TakeDamage(_damageAmount);
-       // Destroy(this.gameObject);
-       //_gun.ReleaseBulletFromPool(this);
-        Debug.Log(_damageAmount);
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.TryGetComponent(out Enemy enemy))
+        {
+            Health health = other.gameObject.GetComponent<Health>();
+            health?.TakeDamage(_damageAmount);
+            // Destroy(this.gameObject);
+            _gun.ReleaseBulletFromPool(this);
+            Debug.Log(_damageAmount);
+        }
     }
 }

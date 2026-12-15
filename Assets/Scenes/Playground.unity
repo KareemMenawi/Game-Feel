@@ -7829,13 +7829,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac92c8116167b104b829fceb3bfadda9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _moveSpeed: 12
-  _jumpStrength: 10
+  _jumpStrength: 15
   _feetTransform: {fileID: 366740349}
   _groundCheck: {x: 1.18, y: 0.19}
   _groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  _extraGravity: 700
+  _gravityDelay: 0.2
 --- !u!70 &2011273897
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

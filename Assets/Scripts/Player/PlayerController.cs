@@ -11,11 +11,15 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Transform _feetTransform;
     [SerializeField] private Vector2 _groundCheck;
     [SerializeField] private LayerMask _groundLayer;
+    [SerializeField] private float _extraGravity = 700f;
+    [SerializeField] private float _gravityDelay;
 
+    private float _timeInAir;
 
     private readonly bool _isGrounded = false;
     private bool _jumpRequested;
     private Vector2 _moveInput;
+    private bool _doubleJumpAvailable;
 
     private Locomotion locomotion;
     private Rigidbody2D _rigidBody;
@@ -29,14 +33,12 @@ public class PlayerController : MonoBehaviour
     private void OnEnable()
     {
         PlayerInput.MovementAction += HandleMovementInput;
-        //PlayerInput.JumpAction += Jump;
         PlayerInput.JumpAction += OnJumpInput;
     }
 
     private void OnDisable()
     {
         PlayerInput.MovementAction -= HandleMovementInput;
-        // PlayerInput.JumpAction -= Jump;
         PlayerInput.JumpAction -= OnJumpInput;
 
     }
@@ -48,12 +50,15 @@ public class PlayerController : MonoBehaviour
    
     private void Update()
     {
-       // GatherInput();
-        Jump();
         HandleSpriteFlip();
         Movement();
+        CheckGravity();
     }
-
+    private void FixedUpdate()
+    {
+        HandleJump();
+        ExtraGravity();
+    }
 
     private void OnJumpInput()
     {
@@ -64,25 +69,35 @@ public class PlayerController : MonoBehaviour
         return transform.eulerAngles.y == 0;
     }
 
-    //private void GatherInput()
-    //{
-    //    _movement = new Vector2(_moveInput.x * _moveSpeed, _rigidBody.linearVelocityY);
-    //}
 
     private void Movement() {
 
         locomotion.SetCurrentDirection(_moveInput.x);
     }
 
-    private void Jump()
+    private void HandleJump()
     {
-        if (_jumpRequested && CheckGrounded())
+        if (!_jumpRequested) return;
+
+        if (CheckGrounded())
         {
-            _rigidBody.AddForce(Vector2.up * _jumpStrength, ForceMode2D.Impulse);
+            _doubleJumpAvailable = true;
+            ApplyJumpForce();
+        }
+        else if (_doubleJumpAvailable)
+        {
+            _doubleJumpAvailable = false;
+            ApplyJumpForce();
         }
 
-        // Reset every physics step so a mid-air press doesn't fire automatically upon landing
         _jumpRequested = false;
+    }
+
+    private void ApplyJumpForce()
+    {
+        _rigidBody.linearVelocity = Vector2.zero;
+        _timeInAir = 0;
+        _rigidBody.AddForce(Vector2.up * _jumpStrength, ForceMode2D.Impulse);
     }
 
     private void HandleSpriteFlip()
@@ -108,5 +123,24 @@ public class PlayerController : MonoBehaviour
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireCube(_feetTransform.position, _groundCheck);
+    }
+    private void CheckGravity()
+    {
+        if (!CheckGrounded())
+        {
+            _timeInAir += Time.deltaTime;
+        }
+        else
+        {
+            _timeInAir = 0;
+        }
+    }
+
+    private void ExtraGravity()
+    {
+        if (_timeInAir > _gravityDelay)
+        {
+            _rigidBody.AddForce(new Vector2(0, _extraGravity * Time.deltaTime * -1));
+        }
     }
 }
