@@ -1,0 +1,31 @@
+﻿using System.Collections;
+using UnityEngine;
+
+namespace Assets.Scripts.Combat
+{
+    public class DeathEffectHandler : MonoBehaviour
+    {
+        private void OnEnable()
+        {
+            Health.OnDeath += SpawnSplatterEffect;
+            Health.OnDeath += SpawnDeathEffect;
+        }
+        private void OnDisable()
+        {
+            Health.OnDeath -= SpawnSplatterEffect;
+            Health.OnDeath -= SpawnDeathEffect;
+        }
+
+        private void SpawnSplatterEffect(Health sender)
+        {
+            GameObject splatterPrafab = Instantiate(sender.SplatterEffect, sender.transform.position, Quaternion.identity);
+            splatterPrafab.transform.SetParent(this.transform);
+        }
+
+        private void SpawnDeathEffect(Health sender)
+        {
+            GameObject deathPrefab = Instantiate(sender.DeathEffect, sender.transform.position, Quaternion.identity);
+            deathPrefab.transform.SetParent(this.transform);
+        }
+    }
+}

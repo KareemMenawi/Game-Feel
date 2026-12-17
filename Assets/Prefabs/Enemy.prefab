@@ -70,6 +70,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _startingHealth: 3
+  _splatterEffectPrefab: {fileID: 2484034849670305018, guid: 09646932f29aaea43872826afda7a281, type: 3}
+  _deathEffectPrefab: {fileID: 2676690899679461161, guid: 5bcc9a51de597f74caf7f4b3692d0a49, type: 3}
 --- !u!50 &-6445784336495608663
 Rigidbody2D:
   serializedVersion: 5
