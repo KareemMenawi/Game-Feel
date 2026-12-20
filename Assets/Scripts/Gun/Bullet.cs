@@ -30,22 +30,14 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.TryGetComponent(out Enemy _))
+        if (other.TryGetComponent(out IHittable _))
         {
-            Health health = other.gameObject.GetComponent<Health>();
-            health?.TakeDamage(_damageAmount);
+            IHittable hittable = other.GetComponent<IHittable>();
+            hittable.TakeHit();
 
-            if (other.TryGetComponent(out Knockback _))
-            {
-                Knockback knockback = other.gameObject.GetComponent<Knockback>();
-                knockback.GetKnockback(PlayerController.Instance.transform.position, _knockbackThrust);
-            }
+            IDamageable damageable = other.GetComponent<IDamageable>();
+            damageable.TakeDamage(_damageAmount, _knockbackThrust);
 
-            if (other.TryGetComponent(out Flash _))
-            {
-                Flash flash = other.gameObject.GetComponent<Flash>();
-                flash.FlashObject(Color.white);
-            }
             _gun.ReleaseBulletFromPool(this);
         }
     }
