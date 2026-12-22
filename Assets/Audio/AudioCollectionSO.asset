@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca9c4d1f152e8e945bc88758f3121003, type: 3}
+  m_Name: AudioCollectionSO
+  m_EditorClassIdentifier: Assembly-CSharp::AudioCollectionSO
+  playerJump: {fileID: 11400000, guid: c7c0acf9f89d360488b2354db83aaf34, type: 2}
+  playerFire: {fileID: 11400000, guid: f993e569daf355349a41676b05a137fa, type: 2}
+  splatter: {fileID: 0}

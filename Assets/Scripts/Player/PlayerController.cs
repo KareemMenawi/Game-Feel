@@ -24,6 +24,8 @@ public class PlayerController : MonoBehaviour
     private Locomotion locomotion;
     private Rigidbody2D _rigidBody;
 
+    public static Action OnPlayerJump;
+
     public void Awake() {
         if (Instance == null) { Instance = this; }
 
@@ -98,6 +100,7 @@ public class PlayerController : MonoBehaviour
         _rigidBody.linearVelocity = Vector2.zero;
         _timeInAir = 0;
         _rigidBody.AddForce(Vector2.up * _jumpStrength, ForceMode2D.Impulse);
+        OnPlayerJump?.Invoke();
     }
 
     private void HandleSpriteFlip()

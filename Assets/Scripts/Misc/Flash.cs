@@ -3,41 +3,39 @@ using UnityEngine;
 
 public class Flash : MonoBehaviour
 {
-    [SerializeField] private SpriteRenderer _fillSprite;
+    private SpriteRenderer[] _fillSprite;
     [SerializeField] private float _flashDuration = 0.2f;
 
-    private Color _originalColor;
     private Coroutine _flashRoutine;
 
+    [SerializeField] private Material _defaultMaterial;
+    [SerializeField] private Material _flashMaterial;
     private void Awake()
     {
-        if (_fillSprite != null)
-            _originalColor = _fillSprite.color;
-
+        _fillSprite = GetComponentsInChildren<SpriteRenderer>();
     }
 
-    private void OnDisable()
-    {
-        _flashRoutine = null;
-        if (_fillSprite != null)
-            _fillSprite.color = _originalColor;
-    }
-
-    public void FlashObject(Color color)
+    public void FlashObject()
     {
         if (_fillSprite == null || !isActiveAndEnabled) return;
 
         if (_flashRoutine != null)
             StopCoroutine(_flashRoutine);
 
-        _flashRoutine = StartCoroutine(FlashRoutine(color));
+        _flashRoutine = StartCoroutine(FlashRoutine());
     }
 
-    private IEnumerator FlashRoutine(Color color)
+    private IEnumerator FlashRoutine()
     {
-        _fillSprite.color = color;
+        foreach (SpriteRenderer sr in _fillSprite)
+        {
+            sr.material = _flashMaterial;
+        }
         yield return new WaitForSeconds(_flashDuration);
-        _fillSprite.color = _originalColor;
+        foreach (SpriteRenderer sr in _fillSprite)
+        {
+            sr.material = _defaultMaterial;
+        }
         _flashRoutine = null;
     }
 }

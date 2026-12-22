@@ -196,8 +196,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98516ab57ea5b6047aa93d671a74101e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Flash
-  _fillSprite: {fileID: 7564454557696005338}
   _flashDuration: 0.2
+  _defaultMaterial: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  _flashMaterial: {fileID: 2100000, guid: ca03cd623cea5104c865963740721f23, type: 2}
 --- !u!1 &5153281642299242202
 GameObject:
   m_ObjectHideFlags: 0

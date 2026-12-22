@@ -33,10 +33,10 @@ public class Bullet : MonoBehaviour
         if (other.TryGetComponent(out IHittable _))
         {
             IHittable hittable = other.GetComponent<IHittable>();
-            hittable.TakeHit();
+            hittable?.TakeHit();
 
             IDamageable damageable = other.GetComponent<IDamageable>();
-            damageable.TakeDamage(_damageAmount, _knockbackThrust);
+            damageable?.TakeDamage(_damageAmount, _knockbackThrust);
 
             _gun.ReleaseBulletFromPool(this);
         }

@@ -55,7 +55,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     public void TakeHit()
     {
-        _flash.FlashObject(Color.white);
+        _flash.FlashObject();
     }
 
     public void TakeDamage(int damageAmount, float knockbackAmount)
