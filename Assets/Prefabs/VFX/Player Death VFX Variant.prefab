@@ -48,9 +48,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3891083578870545287, guid: 0ddacb11e2203e4439addc89a5e44fae, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.b
+      value: 0.16237983
+      objectReference: {fileID: 0}
+    - target: {fileID: 3891083578870545287, guid: 0ddacb11e2203e4439addc89a5e44fae, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.g
+      value: 0.5500117
+      objectReference: {fileID: 0}
+    - target: {fileID: 3891083578870545287, guid: 0ddacb11e2203e4439addc89a5e44fae, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.r
+      value: 0.8396226
+      objectReference: {fileID: 0}
     - target: {fileID: 8251147803042558476, guid: 0ddacb11e2203e4439addc89a5e44fae, type: 3}
       propertyPath: m_Name
-      value: Base Death VFX
+      value: Player Death VFX Variant
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
