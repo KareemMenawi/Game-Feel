@@ -16,7 +16,7 @@ public class Gun : MonoBehaviour
     [SerializeField] private Bullet _bulletPrefab;
     [SerializeField] private float _gunFireCD =0.02f;
     private float _lastFireTime = -Mathf.Infinity;
-    private ObjectPool<Bullet> _bulletPool;
+    //private ObjectPool<Bullet> _bulletPool;
     private static readonly int FIRE_HASH = Animator.StringToHash("Fire");
 
     private Animator animator;
@@ -25,7 +25,6 @@ public class Gun : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         _impulseSource = GetComponent<CinemachineImpulseSource>();
-        CreateBulletPool();
     }
 
     private void Update()
@@ -61,7 +60,9 @@ public class Gun : MonoBehaviour
     private void ShootProjectile()
     {
         //Bullet newBullet = Instantiate(_bulletPrefab, _bulletSpawnPoint.position, Quaternion.identity);
-        Bullet newBullet = _bulletPool.Get();
+       // Bullet newBullet = _bulletPool.Get();
+        GameObject bullet = GameManager.Instance.PoolManager.Get(_bulletPrefab.gameObject, _bulletSpawnPoint.position, Quaternion.identity);
+        Bullet newBullet = bullet.GetComponent<Bullet>();
         newBullet.Init(this, _bulletSpawnPoint.position, _mousePos);
     }
 
@@ -82,16 +83,16 @@ public class Gun : MonoBehaviour
         animator.Play(FIRE_HASH, 0, 0f);
     }
 
-    private void CreateBulletPool()
-    {
-        _bulletPool = new ObjectPool<Bullet>
-        (
-            ()=> {return Instantiate(_bulletPrefab);} , bullet => {bullet.gameObject.SetActive(true);} , bullet => {bullet.gameObject.SetActive(false);} , bullet => {Destroy(bullet);}, false, 20, 40
-        );
-    }
+    //private void CreateBulletPool()
+    //{
+    //    _bulletPool = new ObjectPool<Bullet>
+    //    (
+    //        ()=> {return Instantiate(_bulletPrefab);} , bullet => {bullet.gameObject.SetActive(true);} , bullet => {bullet.gameObject.SetActive(false);} , bullet => {Destroy(bullet);}, false, 20, 40
+    //    );
+    //}
     public void ReleaseBulletFromPool(Bullet bullet)
     {
-        _bulletPool.Release(bullet);
+        GameManager.Instance.PoolManager.Release(bullet.gameObject);
     }
     
     private void GunScreenShake()

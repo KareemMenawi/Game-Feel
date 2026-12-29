@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2932043462694987663}
   - component: {fileID: 5325328618630577707}
+  - component: {fileID: 5553871072516673974}
   m_Layer: 0
   m_Name: Splatter
   m_TagString: Untagged
@@ -91,3 +92,16 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &5553871072516673974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2484034849670305018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a53133d505a8654eb0d7657f4048da7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectFade
+  _fadeDuration: 10

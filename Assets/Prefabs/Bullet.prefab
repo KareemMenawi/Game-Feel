@@ -53,7 +53,7 @@ MonoBehaviour:
   _splatterEffectPrefab: {fileID: 2484034849670305018, guid: 09646932f29aaea43872826afda7a281, type: 3}
   _groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
 --- !u!212 &3373200371414082845
 SpriteRenderer:
   serializedVersion: 2
