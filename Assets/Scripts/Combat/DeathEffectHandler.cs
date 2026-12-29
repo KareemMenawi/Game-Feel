@@ -7,16 +7,19 @@ namespace Assets.Scripts.Combat
     {
         private void OnEnable()
         {
-            Health.OnDeath += SpawnSplatterEffect;
+            //Health.OnDeath += SpawnSplatterEffect;
             Health.OnDeath += SpawnDeathEffect;
+            Bullet.OnHit += SpawnSplatterEffect;
+
         }
         private void OnDisable()
         {
-            Health.OnDeath -= SpawnSplatterEffect;
+          //  Health.OnDeath -= SpawnSplatterEffect;
             Health.OnDeath -= SpawnDeathEffect;
+            Bullet.OnHit -= SpawnSplatterEffect;
         }
 
-        private void SpawnSplatterEffect(Health sender)
+        private void SpawnSplatterEffect(Bullet sender)
         {
             GameObject splatterPrafab = Instantiate(sender.SplatterEffect, sender.transform.position, Quaternion.identity);
             splatterPrafab.transform.SetParent(this.transform);

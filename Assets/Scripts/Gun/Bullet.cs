@@ -1,11 +1,17 @@
+using System;
 using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed = 10f;
-    [SerializeField] private int _damageAmount = 1;
+    [SerializeField] private int _damageAmount = 2;
     [SerializeField] private float _knockbackThrust = 20;
 
+    [SerializeField] private GameObject _splatterEffectPrefab;
+    [SerializeField] private LayerMask _groundLayer;
+    public GameObject SplatterEffect => _splatterEffectPrefab;
+
+    public static Action<Bullet> OnHit;
     private Vector2 _fireDirection;
 
     private Rigidbody2D _rigidBody;
@@ -27,16 +33,25 @@ public class Bullet : MonoBehaviour
     {
         _rigidBody.linearVelocity = _fireDirection * _moveSpeed;
     }
-
+    private void OnDisable()
+    {
+        OnHit?.Invoke(this);
+    }
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.TryGetComponent(out IHittable _))
+        if (((1 << other.gameObject.layer) & _groundLayer) != 0)
         {
-            IHittable hittable = other.GetComponent<IHittable>();
-            hittable?.TakeHit();
+            _gun.ReleaseBulletFromPool(this);
+            return; 
+        }
+        if (other.TryGetComponent(out IHittable hittable))
+        {
+            hittable.TakeHit();
 
-            IDamageable damageable = other.GetComponent<IDamageable>();
-            damageable?.TakeDamage(_damageAmount, _knockbackThrust);
+            if (other.TryGetComponent(out IDamageable damageable))
+            {
+                damageable.TakeDamage(_damageAmount, _knockbackThrust);
+            }
 
             _gun.ReleaseBulletFromPool(this);
         }
