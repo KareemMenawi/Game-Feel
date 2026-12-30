@@ -16,10 +16,13 @@ public class PlayerController : MonoBehaviour
 
     private float _timeInAir;
 
-    private readonly bool _isGrounded = false;
     private bool _jumpRequested;
     private Vector2 _moveInput;
     private bool _doubleJumpAvailable;
+
+    private Vector2 _mouseScreenPos;
+    private Vector2 _gamepadAimDir = Vector2.right;
+    private bool _isUsingPointer = true;
 
     private Locomotion locomotion;
     private Rigidbody2D _rigidBody;
@@ -36,13 +39,14 @@ public class PlayerController : MonoBehaviour
     {
         PlayerInput.MovementAction += HandleMovementInput;
         PlayerInput.JumpAction += OnJumpInput;
+        PlayerInput.LookAction += HandleLookInput;
     }
 
     private void OnDisable()
     {
         PlayerInput.MovementAction -= HandleMovementInput;
         PlayerInput.JumpAction -= OnJumpInput;
-
+        PlayerInput.LookAction -= HandleLookInput;
     }
 
     private void HandleMovementInput(Vector2 input)
@@ -102,18 +106,39 @@ public class PlayerController : MonoBehaviour
         _rigidBody.AddForce(Vector2.up * _jumpStrength, ForceMode2D.Impulse);
         OnPlayerJump?.Invoke();
     }
+    private void HandleLookInput(Vector2 lookValue, bool isPointer)
+    {
+        _isUsingPointer = isPointer;
 
+        if (isPointer)
+        {
+            _mouseScreenPos = lookValue;
+        }
+        else if (lookValue.sqrMagnitude > 0.01f)
+        {
+            // Only update when the stick is pushed so releasing it keeps your facing direction
+            _gamepadAimDir = lookValue;
+        }
+    }
     private void HandleSpriteFlip()
     {
-        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        float aimX;
 
-        if (mousePosition.x < transform.position.x)
+        if (_isUsingPointer)
         {
-            transform.eulerAngles = new Vector3(0f, -180f, 0f);
+            Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(_mouseScreenPos);
+            aimX = mouseWorldPos.x - transform.position.x;
         }
         else
         {
-            transform.eulerAngles = new Vector3(0f, 0f, 0f);
+            aimX = _gamepadAimDir.x;
+        }
+
+        if (Mathf.Abs(aimX) > 0.01f)
+        {
+            transform.eulerAngles = aimX < 0f
+                ? new Vector3(0f, -180f, 0f)
+                : new Vector3(0f, 0f, 0f);
         }
     } 
 

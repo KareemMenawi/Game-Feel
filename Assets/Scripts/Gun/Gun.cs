@@ -1,22 +1,22 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using Unity.Cinemachine;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Pool;
 
 public class Gun : MonoBehaviour
 {
     public static Action OnShoot;
     public Transform BulletSpawnPoint => _bulletSpawnPoint;
-    private Vector2 _mousePos;
+
+    private Vector2 _aimTargetPos;
+    private Vector2 _mouseScreenPos;
+    private Vector2 _gamepadAimDir = Vector2.right;
+    private bool _isUsingPointer = true;
+    private bool _isFiring;
 
     [SerializeField] private Transform _bulletSpawnPoint;
     [SerializeField] private Bullet _bulletPrefab;
-    [SerializeField] private float _gunFireCD =0.02f;
+    [SerializeField] private float _gunFireCD = 0.02f;
     private float _lastFireTime = -Mathf.Infinity;
-    //private ObjectPool<Bullet> _bulletPool;
     private static readonly int FIRE_HASH = Animator.StringToHash("Fire");
 
     private Animator animator;
@@ -38,7 +38,8 @@ public class Gun : MonoBehaviour
         OnShoot += ShootProjectile;
         OnShoot += ResetLastFireTime;
         OnShoot += GunScreenShake;
-
+        PlayerInput.FireAction += HandleFireInput;
+        PlayerInput.LookAction += HandleLookInput;
     }
     private void OnDisable()
     {
@@ -46,55 +47,77 @@ public class Gun : MonoBehaviour
         OnShoot -= ShootProjectile;
         OnShoot -= ResetLastFireTime;
         OnShoot -= GunScreenShake;
+        PlayerInput.FireAction -= HandleFireInput;
+        PlayerInput.LookAction -= HandleLookInput;
 
     }
 
     private void Shoot()
     {
-       if (Input.GetMouseButton(0) && Time.time >= _lastFireTime + _gunFireCD)
-     {
-        OnShoot?.Invoke();
-     }
+        if (_isFiring && Time.time >= _lastFireTime + _gunFireCD)
+        {
+            OnShoot?.Invoke();
+        }
+    }
+    private void HandleFireInput(bool isFiring)
+    {
+        _isFiring = isFiring;
     }
 
     private void ShootProjectile()
     {
-        //Bullet newBullet = Instantiate(_bulletPrefab, _bulletSpawnPoint.position, Quaternion.identity);
-       // Bullet newBullet = _bulletPool.Get();
         GameObject bullet = GameManager.Instance.PoolManager.Get(_bulletPrefab.gameObject, _bulletSpawnPoint.position, Quaternion.identity);
         Bullet newBullet = bullet.GetComponent<Bullet>();
-        newBullet.Init(this, _bulletSpawnPoint.position, _mousePos);
+        newBullet.Init(this, _bulletSpawnPoint.position, _aimTargetPos);
     }
 
     private void ResetLastFireTime()
     {
         _lastFireTime = Time.time + _gunFireCD;
     }
-    
+
     private void RotateGun()
     {
-        _mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        var direction = PlayerController.Instance.transform.InverseTransformPoint(_mousePos);
-        var angleLimit = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        transform.localRotation = Quaternion.Euler(0, 0, angleLimit);
+        Vector3 localDirection;
+
+        if (_isUsingPointer)
+        {
+            _aimTargetPos = Camera.main.ScreenToWorldPoint(_mouseScreenPos);
+            localDirection = PlayerController.Instance.transform.InverseTransformPoint(_aimTargetPos);
+        }
+        else
+        {
+            _aimTargetPos = (Vector2)_bulletSpawnPoint.position + _gamepadAimDir;
+            localDirection = PlayerController.Instance.transform.InverseTransformDirection(_gamepadAimDir);
+        }
+
+        float angle = Mathf.Atan2(localDirection.y, localDirection.x) * Mathf.Rad2Deg;
+        transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+    }
+    private void HandleLookInput(Vector2 lookValue, bool isPointer)
+    {
+        _isUsingPointer = isPointer;
+
+        if (isPointer)
+        {
+            _mouseScreenPos = lookValue;
+        }
+        else if (lookValue.sqrMagnitude > 0.01f)
+        {
+            _gamepadAimDir = lookValue.normalized;
+        }
     }
     private void FireAnimation()
     {
         animator.Play(FIRE_HASH, 0, 0f);
     }
 
-    //private void CreateBulletPool()
-    //{
-    //    _bulletPool = new ObjectPool<Bullet>
-    //    (
-    //        ()=> {return Instantiate(_bulletPrefab);} , bullet => {bullet.gameObject.SetActive(true);} , bullet => {bullet.gameObject.SetActive(false);} , bullet => {Destroy(bullet);}, false, 20, 40
-    //    );
-    //}
+
     public void ReleaseBulletFromPool(Bullet bullet)
     {
         GameManager.Instance.PoolManager.Release(bullet.gameObject);
     }
-    
+
     private void GunScreenShake()
     {
         _impulseSource.GenerateImpulse();

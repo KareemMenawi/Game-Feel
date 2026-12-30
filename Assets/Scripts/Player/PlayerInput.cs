@@ -6,23 +6,16 @@ public class PlayerInput : MonoBehaviour
 {
     public FrameInput FrameInput { get; private set; }
     private InputSystem_Actions _playerInputActions;
-    private InputAction _move;
-    private InputAction _jump;
     public static event Action<Vector2> MovementAction;
     public static event Action JumpAction;
+    public static event Action<Vector2, bool> LookAction;
+    public static event Action<bool> FireAction;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         _playerInputActions = new();
-        //_jump = _playerInputActions.Player.Jump;
-        //_move = _playerInputActions.Player.Move;
     }
-    //private void Update()
-    //{
-    //    FrameInput = GatherInput();
-    //}
-
+   
 
     private void OnEnable()
     {
@@ -30,7 +23,9 @@ public class PlayerInput : MonoBehaviour
         _playerInputActions.Player.Move.performed += OnMovementPerformed;
         _playerInputActions.Player.Move.canceled += OnMovementCanceled;
         _playerInputActions.Player.Jump.performed += OnJumpPreformed;
-
+        _playerInputActions.Player.Look.performed += OnLookPerformed;
+        _playerInputActions.Player.Attack.performed += OnFireActionPerformed;
+        _playerInputActions.Player.Attack.canceled += OnFireActionCanceled;
     }
     private void OnDisable()
     {
@@ -38,16 +33,11 @@ public class PlayerInput : MonoBehaviour
         _playerInputActions.Player.Move.performed -= OnMovementPerformed;
         _playerInputActions.Player.Move.canceled -= OnMovementCanceled;
         _playerInputActions.Player.Jump.performed -= OnJumpPreformed;
-
+        _playerInputActions.Player.Look.performed -= OnLookPerformed;
+        _playerInputActions.Player.Attack.performed -= OnFireActionPerformed;
+        _playerInputActions.Player.Attack.performed -= OnFireActionCanceled;
     }
-    //private FrameInput GatherInput()
-    //{
-    //    return new FrameInput
-    //    {
-    //        Move = _move.ReadValue<Vector2>(),
-    //        Jump = _jump.WasPressedThisFrame(),
-    //    };
-    //}
+
 
     private void OnMovementPerformed(InputAction.CallbackContext value)
     {
@@ -61,6 +51,20 @@ public class PlayerInput : MonoBehaviour
     private void OnJumpPreformed(InputAction.CallbackContext value)
     {
         JumpAction?.Invoke();
+    }
+    private void OnLookPerformed(InputAction.CallbackContext context)
+    {
+        bool isPointer = context.control.device is Pointer;
+        LookAction?.Invoke(context.ReadValue<Vector2>(), isPointer);
+    }
+    private void OnFireActionPerformed(InputAction.CallbackContext context)
+    {
+        FireAction?.Invoke(true);
+    }
+
+    private void OnFireActionCanceled(InputAction.CallbackContext context)
+    {
+        FireAction?.Invoke(false);
     }
 }
 public struct FrameInput

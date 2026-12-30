@@ -23,7 +23,6 @@ namespace Assets.Scripts.Combat
         {
             //GameObject splatterPrafab = Instantiate(sender.SplatterEffect, sender.transform.position, Quaternion.identity);
             GameObject splatterPrefab  = GameManager.Instance.PoolManager.Get(sender.SplatterEffect, sender.transform.position, Quaternion.identity);
-            splatterPrefab.transform.SetParent(this.transform);
         }
 
         private void SpawnDeathEffect(Health sender)
